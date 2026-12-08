@@ -14,3 +14,6 @@ env/
 
 # 编辑器（settings.json 里是机器相关的绝对解释器路径）
 .vscode/settings.json
+
+# 内网环境相关（堡垒机地址与用户名，不进公开仓库）
+examples/vllm_kv_cache/remote/

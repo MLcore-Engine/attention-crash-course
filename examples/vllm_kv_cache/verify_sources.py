@@ -9,6 +9,16 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
+ANNOTATION_PREFIX = "# ▶"
+
+
+def strip_annotations(code: str) -> str:
+    """Drop lesson-only `# ▶` lines before comparing with upstream source."""
+    return "\n".join(
+        line
+        for line in code.splitlines()
+        if not line.lstrip().startswith(ANNOTATION_PREFIX)
+    )
 
 
 def main() -> None:
@@ -42,7 +52,7 @@ def main() -> None:
             relative, first, last, actual = match.groups()
             lines = (ROOT / relative).read_text().splitlines()
             expected = "\n".join(lines[int(first) - 1:int(last)])
-            if actual != expected:
+            if strip_annotations(actual) != expected:
                 raise ValueError(f"Excerpt differs from {relative}:{first}-{last}")
             excerpts += 1
     copies = {

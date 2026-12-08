@@ -17,7 +17,7 @@
 
 ### [`多头注意力-8维手算到真实大模型.md`](./多头注意力-8维手算到真实大模型.md)
 
-从「投影后 reshape 为什么会改变 attention」讲起，用同一组 8 维 Q/K/V 完整对比单头与四头的分数、softmax 权重和输出，再说明真实推理的 KV cache、MHA/GQA/MQA/MLA，以及 `step-5-preview`、`deepseek-v4.1-flash` 的公开架构证据边界。适合在主线文档之前阅读。
+从「投影后 reshape 为什么会改变 attention」讲起，用同一组 8 维 Q/K/V 完整对比单头与四头的分数、softmax 权重和输出，再说明真实推理的 KV cache、MHA/GQA/MQA/MLA，以及 `step-5-preview`、`deepseek-v4.1-flash` 的公开架构资料。适合在主线文档之前阅读。
 
 ### [`cheatsheet-llm-inference-2026.md`](./cheatsheet-llm-inference-2026.md)
 
@@ -25,7 +25,16 @@
 
 ### [`examples/vllm_kv_cache/`](./examples/vllm_kv_cache/README.md)
 
-vLLM v0.11.0 的 KV cache 源码逐行课程。从显存池创建、请求领块、`slot_mapping`、CUDA 写入和 FlashAttention 读取，一直追到前缀共享、引用计数、释放和抢占。附完整固定版本源码、逐行解释、数值例子和直接执行上游 CPU 块管理代码的演示。先从目录中的第 1 课开始。
+vLLM v0.11.0 的 KV cache 源码逐行课程。从显存池创建、请求领块、`slot_mapping`、CUDA 写入和 FlashAttention 读取，一直追到前缀共享、引用计数、释放和抢占。附完整固定版本源码、逐行解释、数值例子和直接执行上游 CPU 块管理代码的演示。**建议先从目录中的第 1 课开始。**另外也有一份 [V1 + FlashAttention 端到端流程讲解](./examples/vllm_kv_cache/vllm_v1_inference_walkthrough.md)，以及 [CPU 地址映射 demo](./examples/vllm_kv_cache/kv_cache_demo.py)；课程和快照的版本说明见 [课程入口](./examples/vllm_kv_cache/README.md)。
+
+### vLLM 源码剖析系列（v0.32.x 基线）
+
+四篇源码阅读笔记，均以 vLLM **0.32.1rc0** 系列源码树为基线，行号与上面 `examples/` 里捆绑的 **v0.11.0** 快照不同；对照时按符号名搜索。
+
+- [`vLLM_KVCache与PagedAttention源码剖析.md`](./vLLM_KVCache与PagedAttention源码剖析.md)：从 `num_blocks` 的显存推导，到物理层五维视图、`BlockPool` 管理、增量分配公式，再到 slot 写入与 attention 读取；核心结论是「KV cache 不按请求预留」。
+- [`Chunked_Prefill_原理详解.md`](./Chunked_Prefill_原理详解.md)：调度器如何按 token budget 切分 prefill、batch 级分块、context chunking，以及和 decode 混排时的状态跟踪。
+- [`vllm_architecture_analysis.md`](./vllm_architecture_analysis.md)：`LLMEngine` / `EngineCore` / `Scheduler` / `KVCacheManager` / `ModelRunner` 的组件分工，附整体架构图与执行数据流。
+- [`vllm_inference_technologies_analysis.md`](./vllm_inference_technologies_analysis.md)：按技术逐项列出实现位置——PagedAttention、continuous batching、chunked prefill、prefix caching、speculative decoding、量化等。
 
 ### [`LLM推理全链路-从玩具模型到GPU水位.md`](./LLM推理全链路-从玩具模型到GPU水位.md)
 

@@ -1,0 +1,358 @@
+{
+  "repository": "https://github.com/vllm-project/vllm",
+  "commit": "ca20f8686a2cc4af5f4362af18e4240cc59e1318",
+  "scope": "Read-only subset for Step-3.7 model loading, tensor-parallel KV head allocation, and cache specifications. Not a complete installable vLLM distribution.",
+  "license": "Apache-2.0",
+  "files": [
+    {
+      "path": "LICENSE",
+      "bytes": 11357,
+      "git_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/LICENSE"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 9627,
+      "git_blob": "08d691cefda29c0a386ed4a97f1a94b6ed8464d6",
+      "sha256": "626e88f6c5c133a4482aa9f48bdea39328db7ac5c5253350fb50baa303c9cc54",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/pyproject.toml"
+    },
+    {
+      "path": "vllm/model_executor/models/step3p7.py",
+      "bytes": 3702,
+      "git_blob": "acbb32ed53d3ea340a134db7657d1e65cc7f0948",
+      "sha256": "803fad419f7cc46bc2cbd0484109b86c78481dbd7ef9cdd484fedd830d653963",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/models/step3p7.py"
+    },
+    {
+      "path": "vllm/model_executor/models/step3p5.py",
+      "bytes": 37642,
+      "git_blob": "2dd227cf56aaef81364350392b799411642647e0",
+      "sha256": "61e3348cccae2ffcdf3be9786d93048653c33f10a0800b228e95284cec33626d",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/models/step3p5.py"
+    },
+    {
+      "path": "vllm/model_executor/models/step3p5_mtp.py",
+      "bytes": 12685,
+      "git_blob": "4b1a30d8d49b97fea4d8711d094a823bd2136e4f",
+      "sha256": "e7d0fafec8d0ec9d02e9bed17ac33a470539293054fda7182993299d7924c5ab",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/models/step3p5_mtp.py"
+    },
+    {
+      "path": "vllm/model_executor/models/step3_vl.py",
+      "bytes": 34034,
+      "git_blob": "e975290299812201fbfb0e5a28691b864431a868",
+      "sha256": "42a2e378461a3525fca4fa2511fa6ffcc948794e8562bb6376532fa5fe8e6f35",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/models/step3_vl.py"
+    },
+    {
+      "path": "vllm/model_executor/models/step_vl.py",
+      "bytes": 18951,
+      "git_blob": "860c65da7f95d9a8e9f9ff7a8e1bfea609325305",
+      "sha256": "6e932010651ee66409552f04f71b86161f4eed69fbce2bb70ff08c35d69840e9",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/models/step_vl.py"
+    },
+    {
+      "path": "vllm/model_executor/models/registry.py",
+      "bytes": 72740,
+      "git_blob": "bb6876246d3fbad761e16a2f65d9ed02734c1832",
+      "sha256": "d5e88e376f298f79f95c0f30851f1fd3b69b80b0ceff5af4e7acf4ae2c844ab5",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/models/registry.py"
+    },
+    {
+      "path": "vllm/model_executor/models/utils.py",
+      "bytes": 53380,
+      "git_blob": "0a7ffee53bf3db0210b57ee5b73ad8f2706577a8",
+      "sha256": "fdd5e8adb1644313ec6ea46b1b24ddc301366e69874231e57ca9758505d63e59",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/models/utils.py"
+    },
+    {
+      "path": "vllm/model_executor/models/interfaces.py",
+      "bytes": 69952,
+      "git_blob": "6d854b7057d622a83557ab45ce3a584b65284c1a",
+      "sha256": "160be01a932466c18e1ad97f60b486ba97d0af1276435405ff841d62d4bf1ba3",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/models/interfaces.py"
+    },
+    {
+      "path": "vllm/model_executor/models/vision.py",
+      "bytes": 28062,
+      "git_blob": "2d8f6fe0e997b72cacddeec1400e1355e81034f1",
+      "sha256": "a735d9c7db3a7c31e1e698ed9f8b3ea2c247dead3840af9ba37b1dcb483a8eae",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/models/vision.py"
+    },
+    {
+      "path": "vllm/model_executor/model_loader/__init__.py",
+      "bytes": 5527,
+      "git_blob": "630f887f23c1500ab0d1f14fbf03ebd97163088b",
+      "sha256": "c7942211a144322090d1b7457b4f257cdff1005aa1a530214c598bf3d43e7457",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/model_loader/__init__.py"
+    },
+    {
+      "path": "vllm/model_executor/model_loader/base_loader.py",
+      "bytes": 10301,
+      "git_blob": "17ed747c9a1f8f95b3b497ffddd33c124ca81ea4",
+      "sha256": "3139ad5e6e5b0acdc0e0e789fe9a6198af7832d6f165cba6a160fc62f630e394",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/model_loader/base_loader.py"
+    },
+    {
+      "path": "vllm/model_executor/model_loader/default_loader.py",
+      "bytes": 27330,
+      "git_blob": "a508ac26064f574714d5243b75c7f34d65377b29",
+      "sha256": "914ddff6a6ed52e80f866c85b53949b092b657dfaccab0eb7076a660fdb5f2dc",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/model_loader/default_loader.py"
+    },
+    {
+      "path": "vllm/model_executor/model_loader/utils.py",
+      "bytes": 21040,
+      "git_blob": "2f3125a7cea7d029ea3a12028547f435de3b70a4",
+      "sha256": "bf7ed7fe69f42e1421eaae6030fe039653b0c73421a4f19624e2c7c1016b6919",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/model_loader/utils.py"
+    },
+    {
+      "path": "vllm/model_executor/model_loader/weight_utils.py",
+      "bytes": 76686,
+      "git_blob": "a2cca4577ee6da3078e165641fafb164988a30ec",
+      "sha256": "10cae2e9afa24370371711cb67ebaacd8e33b1066543c6bfdb751ff6b4415d2a",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/model_loader/weight_utils.py"
+    },
+    {
+      "path": "vllm/model_executor/layers/linear.py",
+      "bytes": 75445,
+      "git_blob": "cef74de9661f30a05897aaba36ef5a0f5b8521fd",
+      "sha256": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/layers/linear.py"
+    },
+    {
+      "path": "vllm/model_executor/layers/vocab_parallel_embedding.py",
+      "bytes": 26849,
+      "git_blob": "29adf74d01506c0dc81836533e82fe201bb4ea12",
+      "sha256": "0501f71ac962c44bfb20bd1eb6b631e1321dfa53f4f5b2c10bd6dbab3af55545",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/layers/vocab_parallel_embedding.py"
+    },
+    {
+      "path": "vllm/model_executor/layers/layernorm.py",
+      "bytes": 16046,
+      "git_blob": "48aab9f9ece6bac6e4076e2e78b91cbcf3ef3081",
+      "sha256": "4665111402aa69bb0cf1152ab6b4c2225d985c62a3f72316c0fc4d67e2ad7154",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/layers/layernorm.py"
+    },
+    {
+      "path": "vllm/model_executor/layers/attention/__init__.py",
+      "bytes": 1585,
+      "git_blob": "4b04c841032c98278fcf82ad74bb1dd05e4c4abc",
+      "sha256": "822dde07028133a17abae8f17c9d5a8b242690c06a2bb3c186bac4738d17c3e1",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/layers/attention/__init__.py"
+    },
+    {
+      "path": "vllm/model_executor/layers/attention/attention.py",
+      "bytes": 36753,
+      "git_blob": "b3bcaa8760a142393d692c10e831f97718c38cf6",
+      "sha256": "c62c086fb53636f6e1ab83181a5d8aa8fd6a15df38fdd67dbea0866d82133ad2",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/layers/attention/attention.py"
+    },
+    {
+      "path": "vllm/model_executor/layers/attention/encoder_only_attention.py",
+      "bytes": 4651,
+      "git_blob": "2fff391ee9ec2b608ed7c7863aeef7acc078a217",
+      "sha256": "0611f1a6549082508f7b72090e3e9a3e2dc7b8c9a25eb09569c8bcb670dceed2",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/layers/attention/encoder_only_attention.py"
+    },
+    {
+      "path": "vllm/model_executor/layers/attention/mm_encoder_attention.py",
+      "bytes": 32098,
+      "git_blob": "33e4d293c2a3de2098552afa178f43a738c0d113",
+      "sha256": "6f40a248a94efd61d552efaa973df63dcdf3f7706b61bd18cda8a3dc017ef043",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/layers/attention/mm_encoder_attention.py"
+    },
+    {
+      "path": "vllm/config/__init__.py",
+      "bytes": 5063,
+      "git_blob": "b012d91670441a62c5cdd1427369ada7f40cfa11",
+      "sha256": "19df1b632f6a2192f57b2e72aa720238a4b5cf065ff06bc3c633d08b53942581",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/config/__init__.py"
+    },
+    {
+      "path": "vllm/config/vllm.py",
+      "bytes": 185887,
+      "git_blob": "0a6475923dbdfff17ae9db506b73ac4583046e54",
+      "sha256": "d1adb4361898be4cca81308879a9ba2b971cce19b04f7a6ae12193df64792a03",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/config/vllm.py"
+    },
+    {
+      "path": "vllm/config/model.py",
+      "bytes": 124577,
+      "git_blob": "4b88d0cad56a91fd6f56010afccf0aaa9766dada",
+      "sha256": "9ce0e2f1a1ba6f2a2276f066540363906d58952329be58ee50a16b1e6f519211",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/config/model.py"
+    },
+    {
+      "path": "vllm/config/cache.py",
+      "bytes": 24627,
+      "git_blob": "afb8de73d2c330e5451b2b958eb9afa8f9f5e51d",
+      "sha256": "487fcfc9af04cf87f69eaf8fc6f960240caeb956de3694543d17a5572aa774b1",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/config/cache.py"
+    },
+    {
+      "path": "vllm/config/parallel.py",
+      "bytes": 69066,
+      "git_blob": "3594071abb82edc5c468900e4568a3cf44efe05f",
+      "sha256": "d1b2f27b9395bf5e7a8dcbddd049d9a3ccc9b676b0c21ab054df369d8eef4e20",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/config/parallel.py"
+    },
+    {
+      "path": "vllm/config/compilation.py",
+      "bytes": 77121,
+      "git_blob": "4c5edb975e46b29b039338372709a3ab5658d2e3",
+      "sha256": "b01afa1c56d8e5c427e4423babd7640dd202a69dd084f4acdd1b010e30c86740",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/config/compilation.py"
+    },
+    {
+      "path": "vllm/config/speculative.py",
+      "bytes": 92281,
+      "git_blob": "ea94117928ce4d3bbfbaa425cb5816096481738b",
+      "sha256": "b94605b68bb3e5ef0712eafef932e34d38d360569848b02955101d2516abd0a2",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/config/speculative.py"
+    },
+    {
+      "path": "vllm/distributed/__init__.py",
+      "bytes": 191,
+      "git_blob": "e911b2a1ab284b3e8a1c38887e7541525db5d8aa",
+      "sha256": "97f28c30b32662af8cab163939e4ee423037f11630752e13b55cbc25a7d0ab71",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/distributed/__init__.py"
+    },
+    {
+      "path": "vllm/distributed/parallel_state.py",
+      "bytes": 107039,
+      "git_blob": "7cfd9bed9d1323642b73b9967e263260a39ec160",
+      "sha256": "3fd4552d0995b0532a10eacd17d94849a4a77d1c27405cec8306d5d25dc570ac",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/distributed/parallel_state.py"
+    },
+    {
+      "path": "vllm/transformers_utils/config.py",
+      "bytes": 66657,
+      "git_blob": "42188f38ce541f9d2ca9c339b833294937c0d096",
+      "sha256": "22671379b48a5a62ceb4c9dd22eeea7c242c4e2356a611112a68f0204639dba9",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/transformers_utils/config.py"
+    },
+    {
+      "path": "vllm/transformers_utils/configs/__init__.py",
+      "bytes": 7667,
+      "git_blob": "91547bc0aff045f6cd3cd230169fc80bcc1fcc7f",
+      "sha256": "a32985f5215e7d3d053a8b9eca4bd1bc387171fdb634d235af4bbcd15b554b84",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/transformers_utils/configs/__init__.py"
+    },
+    {
+      "path": "vllm/transformers_utils/configs/step3_vl.py",
+      "bytes": 4890,
+      "git_blob": "d973dc417f3caffbc996481e8cfdddc2eb322a51",
+      "sha256": "98844bca444877432fb21aecca03fdeeb3200f4facaf8f994421363e87b8e39a",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/transformers_utils/configs/step3_vl.py"
+    },
+    {
+      "path": "vllm/entrypoints/llm.py",
+      "bytes": 43853,
+      "git_blob": "0da369a041f4eee009e8c5f7aca513e17ee1483e",
+      "sha256": "d5ac20e261835e2976358c751d21a3f7209923dff6d19def2d39873a20fa3a20",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/entrypoints/llm.py"
+    },
+    {
+      "path": "vllm/engine/arg_utils.py",
+      "bytes": 146130,
+      "git_blob": "83873b39ebbb3ade731108945f67e2e284f032d1",
+      "sha256": "02b369cd6b2b8e2c53611ce78b3cc71245824965beec769aa36a161779700cc2",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/engine/arg_utils.py"
+    },
+    {
+      "path": "vllm/v1/executor/abstract.py",
+      "bytes": 20255,
+      "git_blob": "3c24d8fef2d5e2e0c3d9baa70debb140d74a9ae8",
+      "sha256": "d8112a59eccd06eb755f20fbde5c3255ebe7cec9be77150c1c37bed2436d5d55",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/executor/abstract.py"
+    },
+    {
+      "path": "vllm/v1/executor/multiproc_executor.py",
+      "bytes": 55814,
+      "git_blob": "3b304b5eb5fa2c0648bdf94258b8254cc08d5e7f",
+      "sha256": "2f5f4a0c9c48c0547955fb8832e8c63c3b8f8ed4a716009087b5b78c8810cbe1",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/executor/multiproc_executor.py"
+    },
+    {
+      "path": "vllm/v1/executor/uniproc_executor.py",
+      "bytes": 8299,
+      "git_blob": "5dae8a17b4fd22334f01882acc765998d5269cf4",
+      "sha256": "82edf458e60f343b44c0b09dde71d1c6d8bba5263791b749fd9cc080dd3b2e31",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/executor/uniproc_executor.py"
+    },
+    {
+      "path": "vllm/v1/worker/gpu_worker.py",
+      "bytes": 84692,
+      "git_blob": "d19ffcdb4e52a0a507303e7fd57e17f752d340b5",
+      "sha256": "450b8bfe1303296cb8120c63bf09f9c62d7284322869d9833bcde0a7e15be5d1",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/worker/gpu_worker.py"
+    },
+    {
+      "path": "vllm/v1/worker/gpu/model_runner.py",
+      "bytes": 120597,
+      "git_blob": "e038368d21da75af598d7a2b3d5137d5c5f9678d",
+      "sha256": "f7ee369343fcecf4e59e1082c34b8f8a4e0fbbb6828cd705592d823b64a72d18",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/worker/gpu/model_runner.py"
+    },
+    {
+      "path": "vllm/v1/kv_cache_interface.py",
+      "bytes": 42113,
+      "git_blob": "935ff66fbe1ab5c6bba2e5088c4e401ddf3de976",
+      "sha256": "b70b1c054a896caae5800ac3e06c877ce1b71fb228091a0d00277d503ca0f7a3",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/kv_cache_interface.py"
+    },
+    {
+      "path": "vllm/v1/core/kv_cache_utils.py",
+      "bytes": 51055,
+      "git_blob": "9dc9865541369d7c34a8d24ad541e1cb734f0f38",
+      "sha256": "ffac984988ac0d2d250d4536c01bf4344c193130ad702ff2c0f34fde4907a88d",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/core/kv_cache_utils.py"
+    },
+    {
+      "path": "vllm/v1/engine/core.py",
+      "bytes": 140903,
+      "git_blob": "228ccae6e46f0cf2e4e783097e2279e4624b88d4",
+      "sha256": "a73dd62780d439ed05b8dcdbd98ea4e5c0593c3e3783e671f79cb7bc35d42de4",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/engine/core.py"
+    },
+    {
+      "path": "vllm/v1/attention/backend.py",
+      "bytes": 45302,
+      "git_blob": "2e0f145b9f7164bd0218a8cb2fd3a61516083adf",
+      "sha256": "76e8061b64e9868ff0beb64ff22742d316d89152e3a1ea94771859c695e6edbc",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/attention/backend.py"
+    },
+    {
+      "path": "vllm/model_executor/layers/attention_layer_base.py",
+      "bytes": 1595,
+      "git_blob": "13b01d9a63e0465a68ced8ca30b86bd93e125e22",
+      "sha256": "271ed320d6924ecc8bec3b884c5d011963993df1d627b2d11fef70c7114aa335",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/model_executor/layers/attention_layer_base.py"
+    },
+    {
+      "path": "vllm/v1/worker/gpu/attn_utils.py",
+      "bytes": 25056,
+      "git_blob": "4804130e98d2ccccdd597cf8cd91d5a107cc1e86",
+      "sha256": "0ea3652e334080061fb130035ef7de621e84c2bb09526b8a251fbb77fab3f6ab",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/worker/gpu/attn_utils.py"
+    },
+    {
+      "path": "vllm/v1/core/kv_cache_planning.py",
+      "bytes": 69706,
+      "git_blob": "893bae81fbbd81b7b65feb8b87b88184a469c288",
+      "sha256": "7244ba0aebfd953fbd499820cb0c5a5d5f386a3e7d9a7f0f0a85404256eb74ca",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/core/kv_cache_planning.py"
+    },
+    {
+      "path": "vllm/v1/core/single_type_kv_cache_manager.py",
+      "bytes": 147484,
+      "git_blob": "b5ef29cdd7cb513fef0f276a2dda7ba316e71704",
+      "sha256": "959b42f99605e8fa881cafd728b7b074c0cd4a295ac51ff89f28c4fd8a61d80c",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/core/single_type_kv_cache_manager.py"
+    }
+  ]
+}
