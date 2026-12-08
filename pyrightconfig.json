@@ -1,0 +1,16 @@
+{
+  "executionEnvironments": [
+    {
+      "root": "examples/vllm_kv_cache/step3p7",
+      "extraPaths": ["examples/vllm_kv_cache/upstream/step3p7-source"]
+    },
+    {
+      "root": "examples/vllm_kv_cache/upstream/step3p7-source",
+      "extraPaths": ["examples/vllm_kv_cache/upstream/step3p7-source"]
+    },
+    {
+      "root": ".",
+      "extraPaths": ["examples/vllm_kv_cache/upstream/source"]
+    }
+  ]
+}

@@ -23,8 +23,14 @@ def strip_annotations(code: str) -> str:
 
 def main() -> None:
     manifest = json.loads((ROOT / "SOURCE_MANIFEST.json").read_text())
+    step3p7_directory = "upstream/step3p7-source"
+    step3p7_manifest = json.loads((ROOT / step3p7_directory / "SOURCE_MANIFEST.json").read_text())
+    repositories = [*manifest["repositories"], {
+        "directory": step3p7_directory,
+        "files": [{**item, "type": "file"} for item in step3p7_manifest["files"]],
+    }]
     checked = 0
-    for repository in manifest["repositories"]:
+    for repository in repositories:
         base = ROOT / repository["directory"]
         for item in repository["files"]:
             path = base / item["path"]

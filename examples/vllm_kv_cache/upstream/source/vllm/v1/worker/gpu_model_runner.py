@@ -4037,207 +4037,111 @@ class GPUModelRunner(LoRAModelRunnerMixin, KVConnectorModelRunnerMixin):
 
     def get_kv_cache_spec(self) -> dict[str, KVCacheSpec]:
         """
-        为模型中所有需要保存历史状态的层生成 KV 缓存规格。
-
-        KV cache 不是一整块连续内存，而是按“块（block）”分页管理。
-        每个 KVCacheSpec 描述某一层需要怎样的缓存：块大小、KV 头数、
-        头维度、数据类型，以及该层是否使用滑动窗口、MLA、分块局部注意力等。
-        返回值是“层名称 -> 缓存规格”的字典，供后续分配和管理缓存使用。
-        不需要独立缓存的层（例如共享 KV 的层、纯编码器层）不会出现在字典中。
+        Generates the KVCacheSpec by parsing the kv cache format from each
+        Attention module in the static forward context.
+        Returns:
+            KVCacheSpec: A dictionary mapping layer names to their KV cache
+            format. Layers that do not need KV cache are not included.
         """
 
-        # 1. 读取全局缓存配置。block_size 表示一个缓存块能容纳多少个 token。
-        #    例如 block_size=16 表示一个块保存 16 个 token 的 KV。
-        #    后面创建每一种注意力缓存规格时都会用到它。
         block_size = self.vllm_config.cache_config.block_size
-
-        # 2. 判断当前模型是否使用 MLA（Multi-head Latent Attention，多头潜在注意力）。
-        #    MLA 会把 K/V 压缩成低维潜在表示，缓存布局与普通注意力不同，
-        #    因此后续需要根据这个标志选择 MLAAttentionSpec 或普通规格。
         use_mla = self.vllm_config.model_config.use_mla
-
-        # 3. 读取缓存数据类型的原始配置字符串，例如 "auto"、"float16"。
-        #    MLAAttentionSpec 需要这个字符串来进一步确定潜在表示的缓存布局。
         cache_dtype_str = self.vllm_config.cache_config.cache_dtype
-
-        # 4. 创建结果字典。键是层名称，值是该层对应的 KVCacheSpec 对象。
-        #    每处理一个需要缓存的层，就把 kv_cache_spec[layer_name] 赋值。
         kv_cache_spec: dict[str, KVCacheSpec] = {}
-
-        # 5. 从 vLLM 配置中找出所有 Attention 模块。
-        #    返回值的键是模块层名称，值是对应的 Attention 模块实例。
         attn_layers = get_layers_from_vllm_config(self.vllm_config, Attention)
-
-        # 6. 逐层检查注意力模块，并根据注意力类型和实现选择缓存规格。
         for layer_name, attn_module in attn_layers.items():
-            # 6.1 使用海象运算符 := 读取本层的 KV 共享目标层名称并绑定到 kv_tgt_layer。
-            #     如果属性为 None，说明该层不共享 KV；否则说明它要复用目标层的缓存。
             if (kv_tgt_layer :=
                     attn_module.kv_sharing_target_layer_name) is not None:
-                # 6.2 记录“当前层 -> 目标层”的共享关系，供后续缓存管理逻辑使用。
-                #     当前层不需要自己的缓存，因为计算时会使用目标层的 KV。
+                # The layer doesn't need its own KV cache and will use that of
+                # the target layer. We skip creating a KVCacheSpec for it, so
+                # that KV cache management logic will act as this layer does
+                # not exist, and doesn't allocate KV cache for the layer. This
+                # enables the memory saving of cross-layer kv sharing, allowing
+                # a given amount of memory to accommodate longer context lengths
+                # or enable more requests to be processed simultaneously.
                 self.shared_kv_cache_layers[layer_name] = kv_tgt_layer
-
-                # 6.3 continue 跳过当前层剩下的所有判断，直接进入下一层。
-                #     因此共享层不会被写入 kv_cache_spec，也就不会单独分配缓存。
                 continue
 
             # TODO(lucas): move the attention specs into the model layers like
             # the attention backends
-            # 6.4 解码器注意力需要缓存历史 K/V，因此先判断 attn_type 是否为 DECODER。
             if attn_module.attn_type == AttentionType.DECODER:
-                # 6.5 如果该层配置了滑动窗口，说明只需要保留最近窗口内的 KV。
                 if attn_module.sliding_window is not None:
-                    # 6.5.1 当前实现不允许 MLA 和滑动窗口同时使用，否则直接报错。
                     assert not use_mla, "MLA is not supported for sliding" \
                         "window"
-
-                    # 6.5.2 为滑动窗口层创建 SlidingWindowSpec，并写入结果字典。
                     kv_cache_spec[layer_name] = SlidingWindowSpec(
-                        # 一个缓存块包含的 token 数量。
                         block_size=block_size,
-                        # 该注意力层的 KV 头数，例如 GQA 中可能少于 Query 头数。
                         num_kv_heads=attn_module.num_kv_heads,
-                        # 每个注意力头的维度，例如 64 或 128。
                         head_size=attn_module.head_size,
-                        # 缓存实际使用的数据类型，例如 torch.float16。
                         dtype=self.kv_cache_dtype,
-                        # 滑动窗口大小，表示只需要关注最近多少个 token。
                         sliding_window=attn_module.sliding_window)
-
-                # 6.6 如果不是滑动窗口，但模型使用 MLA，则使用专用的潜在表示缓存规格。
                 elif use_mla:
-                    # 6.6.1 创建 MLAAttentionSpec。它描述低维潜在 KV 的缓存方式。
                     kv_cache_spec[layer_name] = MLAAttentionSpec(
-                        # 一个缓存块包含的 token 数量。
                         block_size=block_size,
-                        # KV 头数量。
                         num_kv_heads=attn_module.num_kv_heads,
-                        # 注意力头维度。
                         head_size=attn_module.head_size,
-                        # KV 缓存实际数据类型。
                         dtype=self.kv_cache_dtype,
-                        # 原始缓存类型字符串，用于确定 MLA 特有的布局细节。
                         cache_dtype_str=cache_dtype_str)
-
-                # 6.7 如果既不是滑动窗口也不是 MLA，再检查是否为分块局部注意力。
-                #     条件一：全局配置中设置了 attention_chunk_size。
-                #     条件二：该模块确实是 ChunkedLocalAttention 类型。
                 elif self.attention_chunk_size is not None \
                         and isinstance(attn_module, ChunkedLocalAttention):
-                    # 6.7.1 创建分块局部注意力规格，并记录注意力分块长度。
                     kv_cache_spec[layer_name] = ChunkedLocalAttentionSpec(
-                        # KV 缓存块大小。
                         block_size=block_size,
-                        # KV 头数量。
                         num_kv_heads=attn_module.num_kv_heads,
-                        # 每个头的维度。
                         head_size=attn_module.head_size,
-                        # KV 缓存数据类型。
                         dtype=self.kv_cache_dtype,
-                        # 局部注意力的 token 分块长度，决定缓存如何按块组织。
                         attention_chunk_size=self.attention_chunk_size)
-
-                # 6.8 以上情况都不满足时，按普通完整注意力处理。
                 else:
-                    # 6.8.1 FullAttentionSpec 表示该层需要保存完整上下文的 K/V。
                     kv_cache_spec[layer_name] = FullAttentionSpec(
-                        # KV 缓存块大小。
                         block_size=block_size,
-                        # KV 头数量。
                         num_kv_heads=attn_module.num_kv_heads,
-                        # 每个头的维度。
                         head_size=attn_module.head_size,
-                        # KV 缓存数据类型。
                         dtype=self.kv_cache_dtype)
-
-            # 6.9 编码器-解码器注意力（交叉注意力）需要为编码器输出的 K/V 建立缓存。
             elif attn_module.attn_type == AttentionType.ENCODER_DECODER:
-                # 6.9.1 创建 CrossAttentionSpec，描述交叉注意力缓存布局。
                 kv_cache_spec[layer_name] = CrossAttentionSpec(
-                    # KV 缓存块大小。
                     block_size=block_size,
-                    # KV 头数量。
                     num_kv_heads=attn_module.num_kv_heads,
-                    # 每个头的维度。
                     head_size=attn_module.head_size,
-                    # KV 缓存数据类型。
                     dtype=self.kv_cache_dtype)
-
-            # 6.10 纯编码器和仅编码器注意力不需要在这里保留自回归 KV 缓存。
             elif attn_module.attn_type in (AttentionType.ENCODER,
                                            AttentionType.ENCODER_ONLY):
-                # 6.10.1 不向结果字典添加该层，直接检查下一个注意力层。
+                # encoder-only attention does not need KV cache.
                 continue
-
-            # 6.11 如果出现尚未覆盖的注意力类型，立即报错，避免静默生成错误配置。
             else:
                 raise ValueError(
                     f"Unknown attention type: {attn_module.attn_type}")
 
-        # 7. 查找模型中的所有 Mamba 状态空间模块。
-        #    Mamba 不是普通注意力，但它也需要保存循环状态，因此要有独立的缓存规格。
         mamba_layers = get_layers_from_vllm_config(self.vllm_config, MambaBase)
-
-        # 8. 只有模型包含 Mamba 层时，才需要检查兼容性并生成 Mamba 缓存配置。
         if len(mamba_layers) > 0:
-            # 8.1 检查 speculative decoding（推测解码）与 Mamba 的组合是否支持。
-            #     当前仅允许 qwen3_next 模型使用该组合。
             if (self.vllm_config.speculative_config is not None
                     and self.vllm_config.model_config.hf_config.model_type
                     not in ["qwen3_next"]):
-                # 8.1.1 其他模型类型使用该组合时，明确抛出未实现错误。
                 raise NotImplementedError(
                     "Mamba with speculative decoding is not supported yet.")
-
-            # 8.2 检查是否启用了前缀缓存。Mamba 状态缓存目前不能使用前缀缓存。
             if self.vllm_config.cache_config.enable_prefix_caching:
-                # 8.2.1 如果配置冲突，立即报错，避免产生不正确的缓存行为。
                 raise NotImplementedError(
                     "Prefix caching is not supported for Mamba yet.")
-
-            # 8.3 读取模型最大上下文长度。后面会把它作为 Mamba 的 block_size。
             max_model_len = self.vllm_config.model_config.max_model_len
 
-            # 8.4 读取 Mamba 缓存页经过对齐填充后的大小，用于确定实际内存布局。
             page_size_padded = (
                 self.vllm_config.cache_config.mamba_page_size_padded)
 
             # Set block_size to max_model_len, so that mamba model will always
             # have only one block in the KV cache.
-            # 8.5 遍历每个 Mamba 层，为其单独建立状态缓存规格。
             for layer_name, mamba_module in mamba_layers.items():
-                # 8.5.1 创建 MambaSpec，描述该层循环状态所需的形状、类型和专属参数。
                 kv_cache_spec[layer_name] = MambaSpec(
-                    # 从模块读取状态张量形状，用于确定缓存所需的维度。
                     shapes=mamba_module.get_state_shape(),
-                    # 从模块读取各状态张量的数据类型。
                     dtypes=mamba_module.get_state_dtype(),
-                    # 以最大模型长度为块大小，使该层在缓存中始终只有一个块。
                     block_size=max_model_len,
-                    # 记录页对齐后的大小，供缓存内存布局使用。
                     page_size_padded=page_size_padded,
-                    # 记录此模块对应的 Mamba 实现类型。
                     mamba_type=mamba_module.mamba_type,
-                    # 记录推测解码需要的块数；没有推测配置时为 0。
                     num_speculative_blocks=(
-                        # 有推测配置时，读取推测 token 数作为需要预留的块数。
                         self.speculative_config.num_speculative_tokens
-                        # 没有推测配置时，不额外预留推测块。
                         if self.speculative_config else 0),
                 )
-
-        # 9. 查找 DeepSeek V3.2 的索引器缓存模块。
-        #    这类模块的缓存规格比较特殊，由模块自身提供，而不是在这里手工构造。
         ds_indexer_layers = get_layers_from_vllm_config(
             self.vllm_config, DeepseekV32IndexerCache)
-
-        # 10. 遍历找到的索引器缓存层，并读取每层自己的 KV 缓存规格。
         for layer_name, ds_indexer_module in ds_indexer_layers.items():
-            # 10.1 将索引器模块生成的规格放入统一的结果字典。
             kv_cache_spec[layer_name] = ds_indexer_module.get_kv_cache_spec()
 
-        # 11. 返回所有需要管理的注意力、Mamba 和索引器层的缓存规格映射。
         return kv_cache_spec
 
     def _to_list(self, sampled_token_ids: torch.Tensor) -> list[list[int]]:

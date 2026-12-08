@@ -353,6 +353,20 @@
       "git_blob": "b5ef29cdd7cb513fef0f276a2dda7ba316e71704",
       "sha256": "959b42f99605e8fa881cafd728b7b074c0cd4a295ac51ff89f28c4fd8a61d80c",
       "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/core/single_type_kv_cache_manager.py"
+    },
+    {
+      "path": "vllm/v1/core/kv_cache_config_builder.py",
+      "bytes": 3883,
+      "git_blob": "03a6a551533b35e668e23a499910f17c3a6a77b9",
+      "sha256": "906d3ba47477790a9ce76fb396d6a2e9f02b7be6455e8340c3007d919104886a",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/core/kv_cache_config_builder.py"
+    },
+    {
+      "path": "vllm/v1/kv_cache_layout.py",
+      "bytes": 2143,
+      "git_blob": "2c2a904ce1540a6d600b0370723ef7a872b05d67",
+      "sha256": "04faa4da5733882d3ac6173adbd0a37cb63e59de73fd2baacd3242c19417c25f",
+      "url": "https://github.com/vllm-project/vllm/blob/ca20f8686a2cc4af5f4362af18e4240cc59e1318/vllm/v1/kv_cache_layout.py"
     }
   ]
 }

@@ -23,6 +23,10 @@
 
 面向推理系统的中文速查表：覆盖 KV 容量估算、Paged KV 与 Prefix Caching、KV 压缩、Attention Kernel、调度、Speculative Decoding、量化及排障。更新基准为 2026-11-25，附论文和官方文档链接。
 
+### [`examples/python_torch_tutorial/`](./examples/python_torch_tutorial/README.md)
+
+面向已掌握基本 Python 的读者，用本仓库的 TinyToy、KV cache 和 EngineCore 代码讲解常见但难懂的 Python / PyTorch 写法：列表推导式、索引与切片、Tensor 形状与广播、NumPy 互操作、类型注解、继承与 property、闭包与装饰器、上下文管理器、Future 与队列。附一份 CPU 可运行的[示例脚本](./examples/python_torch_tutorial/run_examples.py)，按章节打印输入、中间值和结果。
+
 ### [`examples/vllm_kv_cache/`](./examples/vllm_kv_cache/README.md)
 
 vLLM v0.11.0 的 KV cache 源码逐行课程。从显存池创建、请求领块、`slot_mapping`、CUDA 写入和 FlashAttention 读取，一直追到前缀共享、引用计数、释放和抢占。附完整固定版本源码、逐行解释、数值例子和直接执行上游 CPU 块管理代码的演示。**建议先从目录中的第 1 课开始。**另外也有一份 [V1 + FlashAttention 端到端流程讲解](./examples/vllm_kv_cache/vllm_v1_inference_walkthrough.md)，以及 [CPU 地址映射 demo](./examples/vllm_kv_cache/kv_cache_demo.py)；课程和快照的版本说明见 [课程入口](./examples/vllm_kv_cache/README.md)。
@@ -95,6 +99,8 @@ CPU 就能跑完（玩具模型一次 forward 只有 2304 FLOPs）。除了 4.7 
 > 文档约定：所有**绝对时间**都没有意义，只验证**公式与比例关系**。
 
 ## 建议阅读路径
+
+如果读源码时经常卡在 Python / PyTorch 语法，先读 [`examples/python_torch_tutorial/`](./examples/python_torch_tutorial/README.md)，再按下面顺序进入推理主线：
 
 1. 先读文档第 0~2 章，建立「一个 token 花多少算力、占多少字节」的直觉；
 2. 打开 notebook 的 `## 2`、`## 3` 两节，逐格跑，对照文档第 1 章的数值追踪；
