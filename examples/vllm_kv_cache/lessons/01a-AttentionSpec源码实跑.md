@@ -18,7 +18,7 @@ class KVCacheSpec:
     block_size: int
 ```
 
-`AttentionSpec` 继承 `KVCacheSpec`，并增加 KV 头数、头维度和 dtype。以下是 [`AttentionSpec`](../upstream/source/vllm/v1/kv_cache_interface.py#L57) 的上游原文：
+`AttentionSpec` 继承 `KVCacheSpec`，并增加 KV 头数、头维度和 dtype。以下是 [`AttentionSpec`](../upstream/source/vllm/v1/kv_cache_interface.py#L58) 的上游原文（摘录取 57–66 行，含 `@dataclass` 装饰器）：
 
 <!-- source: upstream/source/vllm/v1/kv_cache_interface.py:57-66 -->
 ```python
@@ -91,7 +91,7 @@ $$
 从仓库根目录执行：
 
 ```bash
-python examples/vllm_kv_cache/test_attention_spec.py
+python3 examples/vllm_kv_cache/test_attention_spec.py
 ```
 
 测试入口 [`test_attention_spec.py`](../test_attention_spec.py) 直接使用 `AttentionSpec(...)` 和 `spec.page_size_bytes`。在 VS Code 中按住 **⌘ 并点击**（或按 F12）：

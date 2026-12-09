@@ -47,7 +47,7 @@ python3 examples/vllm_kv_cache/lifecycle_demo.py
 在仓库根目录、已安装 PyTorch 的 Python 3.11+ 环境执行：
 
 ```bash
-python examples/vllm_kv_cache/step3p7/group_walkthrough.py
+python3 examples/vllm_kv_cache/step3p7/group_walkthrough.py
 ```
 
 也可在 VS Code 的“运行任务”里选择 `Step-3.7: show KV cache groups`。输入是[固定版本的官方完整配置](step3p7/config.json)，来自 [stepfun-ai/Step-3.7-Flash@5f6244077ac62e04eec3f320501ff8c2b293373a](https://huggingface.co/stepfun-ai/Step-3.7-Flash/blob/5f6244077ac62e04eec3f320501ff8c2b293373a/config.json)。演示固定 TP=PP=DCP=1、BF16、block_size=16、hybrid manager 开启，不启用 MTP。
@@ -68,7 +68,7 @@ python examples/vllm_kv_cache/step3p7/group_walkthrough.py
 [CPU 加载器](step3p7/_source_loader.py)按 AST 提取原始方法并保留文件名、行号，因此运行和调试执行的是这些原始分组函数。层对象只保存配置字段，平台固定选择默认 builder，后端是支持 16-token 页的教学 BF16 后端；此入口不构造真实模型、不测 GPU 显存、不分配缓存、不选择或验证 CUDA backend。它对应真实引擎初始化中“收集配置 → 分组”这一段；完整引擎的调用位置是 [core.py 第 326 行](upstream/step3p7-source/vllm/v1/engine/core.py#L326)。
 
 ```bash
-python -m unittest discover -s examples/vllm_kv_cache/step3p7 -p 'test_*.py'
+python3 -m unittest discover -s examples/vllm_kv_cache/step3p7 -p 'test_*.py'
 ```
 
 ## 远程 CUDA 测试入口
@@ -84,7 +84,7 @@ python -m unittest discover -s examples/vllm_kv_cache/step3p7 -p 'test_*.py'
 ### 先跑 demo
 
 ```bash
-python examples/vllm_kv_cache/kv_cache_demo.py
+python3 examples/vllm_kv_cache/kv_cache_demo.py
 ```
 
 block_size 取 4、块表为 `[5, 1]`、共 5 个 token：逻辑位置 0–3 落在物理块 5，位置 4 落在物理块 1，slot mapping 是 `[20, 21, 22, 23, 4]`。

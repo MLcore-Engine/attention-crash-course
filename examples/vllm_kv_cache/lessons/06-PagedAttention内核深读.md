@@ -335,7 +335,7 @@ $$
 从仓库根目录运行：
 
 ```bash
-python examples/vllm_kv_cache/lifecycle_demo.py
+python3 examples/vllm_kv_cache/lifecycle_demo.py
 ```
 
 它能检查 block table、position/slot、分页地址与数值读写的关系，但 CUDA kernel 是模拟，不要把通过结果当作 kernel 已运行。

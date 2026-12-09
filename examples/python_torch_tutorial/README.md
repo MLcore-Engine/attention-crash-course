@@ -33,14 +33,14 @@
 在仓库根目录运行：
 
 ```bash
-python examples/python_torch_tutorial/run_examples.py
+python3 examples/python_torch_tutorial/run_examples.py
 ```
 
 只运行一章（`--chapter N` 对应下面第 N 节，1–9）：
 
 ```bash
-python examples/python_torch_tutorial/run_examples.py --chapter 1
-python examples/python_torch_tutorial/run_examples.py --chapter 9
+python3 examples/python_torch_tutorial/run_examples.py --chapter 1
+python3 examples/python_torch_tutorial/run_examples.py --chapter 9
 ```
 
 需要：
@@ -51,7 +51,7 @@ python examples/python_torch_tutorial/run_examples.py --chapter 9
 如果尚未安装，可在自己的虚拟环境中安装：
 
 ```bash
-python -m pip install torch numpy
+python3 -m pip install torch numpy
 ```
 
 > 仓库捆绑的 vLLM v0.11.0 快照使用较旧的依赖组合；本教程只借用源码中的写法和教学数据，不要求安装或启动完整 vLLM。
@@ -61,7 +61,7 @@ python -m pip install torch numpy
 示例和本文的对应关系由测试保证：
 
 ```bash
-python -m unittest discover -s examples/python_torch_tutorial -p 'test_*.py'
+python3 -m unittest discover -s examples/python_torch_tutorial -p 'test_*.py'
 ```
 
 它会依次跑完 9 章，核对每章打印的标题与本文第 1–9 节是否一致；改标题时两侧必须同步。
