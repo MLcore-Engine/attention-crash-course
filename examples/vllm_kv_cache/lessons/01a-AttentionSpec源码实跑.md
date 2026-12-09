@@ -108,4 +108,4 @@ python examples/vllm_kv_cache/test_attention_spec.py
 
 ## 5. 这个测试没有覆盖什么
 
-`page_size_bytes` 只回答“每层每块需要多少字节”。它不决定 GPU 总预算、不创建 GPU 缓冲区，也不负责把请求分配到块。后续要接着读本章的 [`get_num_blocks`](../upstream/source/vllm/v1/core/kv_cache_utils.py#L812) 和 `GPUModelRunner` 的缓存分配逻辑。
+`page_size_bytes` 只回答“每层每块需要多少字节”。它不决定 GPU 总预算、不创建 GPU 缓冲区，也不负责把请求分配到块。后续要接着读本章的 [`get_num_blocks`](../upstream/source/vllm/v1/core/kv_cache_utils.py#L813) 和 `GPUModelRunner` 的缓存分配逻辑。

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 from collections import deque
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import Future
@@ -60,10 +61,12 @@ def chapter_lists() -> None:
 
 def chapter_tensors() -> None:
     """Shape, stride, views, broadcasting, and reduction axes."""
-    print("\n=== 2. Tensor、shape 与广播 ===")
+    print("\n=== 2. Tensor、shape、stride 与广播 ===")
     t = torch.arange(24, dtype=torch.float32).reshape(2, 3, 4)
     print("source [2, 3, 4]:\n", t)
     print("shape:", tuple(t.shape), "stride:", t.stride())
+    print("dtype:", t.dtype, "device:", t.device)
+    assert t.dtype is torch.float32 and t.device.type == "cpu"
     print("t[1, 2]:", t[1, 2])
     print("t[:, 1]:\n", t[:, 1])
     print("t[..., -1]:", t[..., -1])
@@ -97,7 +100,7 @@ def chapter_tensors() -> None:
 
 def chapter_numpy() -> None:
     """Vectorization, views, and the out= keyword."""
-    print("\n=== 3. NumPy 向量化与 out= ===")
+    print("\n=== 3. NumPy 向量化与 PyTorch 互操作 ===")
     req_indices = np.array([0, 0, 0, 0, 1, 1], dtype=np.int64)
     positions = np.array([0, 1, 2, 3, 0, 1], dtype=np.int64)
     max_blocks_per_req = 2
@@ -134,7 +137,7 @@ def chapter_numpy() -> None:
 
 def chapter_syntax() -> None:
     """Modern annotations, walrus, comprehensions, and unpacking."""
-    print("\n=== 4. 现代 Python 语法 ===")
+    print("\n=== 4. 现代 Python 语法：把意图写出来 ===")
     request_ids: list[str] = ["req-1", "req-2"]
     optional_path: str | None = None
     vector: tuple[int, ...] = (1, 2, 3)
@@ -159,10 +162,25 @@ def chapter_syntax() -> None:
 
     print("function as argument:", apply(lambda x: x + 1, 5))
 
+    def first(items: list[_T]) -> _T:
+        return items[0]
+
+    first_number = first([10, 20])
+    first_name = first(["kv", "cache"])
+    assert first_number == 10 and first_name == "kv"
+    print("TypeVar keeps element type:", first_number, first_name)
+
+    class Executor:
+        pass
+
+    executor_class: type[Executor] = Executor
+    assert executor_class is Executor
+    print("type[...] is the class itself:", executor_class.__name__)
+
 
 def chapter_objects() -> None:
     """Classes, inheritance, properties, and dataclasses."""
-    print("\n=== 5. 类、继承与 property ===")
+    print("\n=== 5. 类、继承、property 与 dataclass ===")
 
     class Base:
         def describe(self) -> str:
@@ -210,7 +228,7 @@ def chapter_objects() -> None:
 
 def chapter_callbacks() -> None:
     """Closures, nonlocal, decorators, and context managers."""
-    print("\n=== 6. 回调、装饰器与上下文管理器 ===")
+    print("\n=== 6. 回调、闭包、装饰器与上下文管理器 ===")
 
     def make_counter() -> Callable[[], int]:
         count = 0
@@ -301,34 +319,135 @@ def chapter_async() -> None:
     print("Future.result():", process_batch(ScheduledBatch(1, 3)).output)
 
     queue_size = 2
-    batch_queue: deque[tuple[Future[ScheduledBatch], ScheduledBatch]] = deque(
-        maxlen=queue_size
-    )
+    batch_queue: deque[tuple[Future[ScheduledBatch], ScheduledBatch]] = deque()
     requests = [2, 0, 3]
-    model_executed = False
+    returned: list[tuple[bool, str | None]] = []
 
     for batch_id, token_count in enumerate(requests, start=1):
         batch = ScheduledBatch(batch_id, token_count)
         future = execute(batch, block=False)
-        batch_queue.appendleft((future, batch))
         model_executed = token_count > 0
         if not model_executed:
-            print("empty batch -> continue scheduling")
+            print("empty batch -> keep scheduling")
+            returned.append((False, None))
             continue
+
+        batch_queue.appendleft((future, batch))
         if len(batch_queue) < queue_size:
             print("queue not full -> return early")
-            break
+            returned.append((True, None))
+            continue
 
-    print("queue size after fill:", len(batch_queue))
-    future, batch = batch_queue.pop()
-    future.set_result(batch)
-    print("pop oldest scheduled batch:", future.result().output)
-    print("returned model_executed:", model_executed)
+        oldest_future, oldest_batch = batch_queue.pop()
+        oldest_future.set_result(oldest_batch)
+        output = oldest_future.result().output
+        print("queue full -> wait oldest:", output)
+        returned.append((True, output))
+
+    while batch_queue:
+        future, batch = batch_queue.pop()
+        future.set_result(batch)
+        print("drain remaining batch:", future.result().output)
+
+    print("queue empty after drain:", len(batch_queue) == 0)
+    branch_labels: list[str] = []
+    for executed, output in returned:
+        if not executed:
+            branch_labels.append("empty")
+        elif output is None:
+            branch_labels.append("early")
+        else:
+            branch_labels.append("wait")
+    print("branches taken:", branch_labels)
+    assert branch_labels == ["early", "empty", "wait"]
+    assert len(batch_queue) == 0
+
+
+class _RecordingHandler(logging.Handler):
+    """Keep records so the chapter can assert on them."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.records: list[logging.LogRecord] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.records.append(record)
+
+
+def chapter_errors() -> None:
+    """try/except/finally, exception chaining, and logging."""
+    print("\n=== 8. 异常、资源清理与日志 ===")
+    events: list[str] = []
+
+    def risky_operation() -> None:
+        raise ValueError("block table overflow")
+
+    try:
+        risky_operation()
+    except ValueError as error:
+        events.append(f"except: {error}")
+    finally:
+        events.append("finally")
+    print("cleanup order:", events)
+    assert events == ["except: block table overflow", "finally"]
+
+    def returns_inside_try() -> str:
+        try:
+            return "cached"
+        finally:
+            events.append("finally after return")
+
+    assert returns_inside_try() == "cached"
+    print("finally still runs on return:", events[-1])
+    assert events[-1] == "finally after return"
+
+    try:
+        try:
+            raise ValueError("bad block_size")
+        except ValueError as error:
+            raise RuntimeError("invalid cache config") from error
+    except RuntimeError as error:
+        cause = error.__cause__
+        print("chained cause:", repr(cause))
+        assert isinstance(cause, ValueError)
+
+    class Shutdown(BaseException):
+        """Stands in for KeyboardInterrupt or SystemExit."""
+
+    caught_by_exception = False
+    try:
+        try:
+            raise Shutdown
+        except Exception:
+            caught_by_exception = True
+    except Shutdown:
+        pass
+    print("except Exception catches BaseException:", caught_by_exception)
+    assert not caught_by_exception
+
+    logger = logging.getLogger("tutorial")
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    handler = _RecordingHandler()
+    logger.addHandler(handler)
+    try:
+        logger.info("Initializing engine")
+        try:
+            raise RuntimeError("model load failed")
+        except RuntimeError:
+            logger.exception("Fatal error")
+    finally:
+        logger.removeHandler(handler)
+    print("log levels:", [record.levelname for record in handler.records])
+    assert [record.levelname for record in handler.records] == ["INFO", "ERROR"]
+    print("logger.exception keeps traceback:",
+          handler.records[1].exc_info is not None)
+    assert handler.records[1].exc_info is not None
 
 
 def chapter_attention() -> None:
     """The same toy attention written with Python and PyTorch."""
-    print("\n=== 8. 从 Python 循环到 PyTorch attention ===")
+    print("\n=== 9. 综合例子：Toy Attention ===")
     query = [0.1 * (dim + 1) for dim in range(3)]
     keys = [
         [0.1, 0.2, 0.3],
@@ -374,26 +493,29 @@ def chapter_attention() -> None:
     print("outputs match:", torch.allclose(torch_output, torch.tensor(python_output)))
 
 
+CHAPTERS: list[Callable[[], None]] = [
+    chapter_lists,
+    chapter_tensors,
+    chapter_numpy,
+    chapter_syntax,
+    chapter_objects,
+    chapter_callbacks,
+    chapter_async,
+    chapter_errors,
+    chapter_attention,
+]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--chapter",
         type=int,
-        choices=range(1, 9),
-        help="run only one chapter (1-8); default: run all",
+        choices=range(1, len(CHAPTERS) + 1),
+        help=f"run only one chapter (1-{len(CHAPTERS)}); default: run all",
     )
     args = parser.parse_args()
-    chapters: list[Callable[[], None]] = [
-        chapter_lists,
-        chapter_tensors,
-        chapter_numpy,
-        chapter_syntax,
-        chapter_objects,
-        chapter_callbacks,
-        chapter_async,
-        chapter_attention,
-    ]
-    selected = chapters if args.chapter is None else [chapters[args.chapter - 1]]
+    selected = CHAPTERS if args.chapter is None else [CHAPTERS[args.chapter - 1]]
     for chapter in selected:
         chapter()
     print("\nAll selected examples completed.")

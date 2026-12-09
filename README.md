@@ -25,7 +25,7 @@
 
 ### [`examples/python_torch_tutorial/`](./examples/python_torch_tutorial/README.md)
 
-面向已掌握基本 Python 的读者，用本仓库的 TinyToy、KV cache 和 EngineCore 代码讲解常见但难懂的 Python / PyTorch 写法：列表推导式、索引与切片、Tensor 形状与广播、NumPy 互操作、类型注解、继承与 property、闭包与装饰器、上下文管理器、Future 与队列。附一份 CPU 可运行的[示例脚本](./examples/python_torch_tutorial/run_examples.py)，按章节打印输入、中间值和结果。
+面向已掌握基本 Python 的读者，用本仓库的 TinyToy、KV cache 和 EngineCore 代码讲解常见但难懂的 Python / PyTorch 写法：列表推导式、索引与切片、Tensor 形状与广播、NumPy 互操作、类型注解、继承与 property、闭包与装饰器、上下文管理器、Future 与队列、异常链与日志。附一份 CPU 可运行的[示例脚本](./examples/python_torch_tutorial/run_examples.py)：第 1–9 节各对应一个 `chapter_*` 函数，按章节打印输入、中间值和结果，并有测试保证章节标题与正文一致。
 
 ### [`examples/vllm_kv_cache/`](./examples/vllm_kv_cache/README.md)
 

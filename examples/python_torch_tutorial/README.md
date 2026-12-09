@@ -28,7 +28,7 @@
 
 每一章都是同一种节奏：**白话定义 → 最小代码 → 输入变成什么 → 源码落点 → 易错点**。
 
-## 1. 运行教程示例
+## 运行教程示例
 
 在仓库根目录运行：
 
@@ -36,11 +36,11 @@
 python examples/python_torch_tutorial/run_examples.py
 ```
 
-只运行一章：
+只运行一章（`--chapter N` 对应下面第 N 节，1–9）：
 
 ```bash
 python examples/python_torch_tutorial/run_examples.py --chapter 1
-python examples/python_torch_tutorial/run_examples.py --chapter 8
+python examples/python_torch_tutorial/run_examples.py --chapter 9
 ```
 
 需要：
@@ -56,13 +56,21 @@ python -m pip install torch numpy
 
 > 仓库捆绑的 vLLM v0.11.0 快照使用较旧的依赖组合；本教程只借用源码中的写法和教学数据，不要求安装或启动完整 vLLM。
 
-示例实现位于 [run_examples.py](run_examples.py)。每个 `chapter_*` 函数对应下面的一章，并包含关键断言。
+示例实现位于 [run_examples.py](run_examples.py)。第 1–9 节各对应一个 `chapter_*` 函数，标题与本章小节标题一致，并带有断言；第 10 节往后是串讲、速查和练习，没有配套示例。
+
+示例和本文的对应关系由测试保证：
+
+```bash
+python -m unittest discover -s examples/python_torch_tutorial -p 'test_*.py'
+```
+
+它会依次跑完 9 章，核对每章打印的标题与本文第 1–9 节是否一致；改标题时两侧必须同步。
 
 ---
 
-## 2. 列表、推导式与地址映射
+## 1. 列表、推导式与地址映射
 
-### 2.1 `list[int]` 是什么
+### 1.1 `list[int]` 是什么
 
 `list[int]` 表示“一个列表，里面的元素是整数”。它是**类型注解**，不会在运行时把元素强制转换成整数。
 
@@ -86,7 +94,7 @@ def abort_requests(self, request_ids: list[str]):
 
 这里并不检查每个元素是不是字符串；它只是告诉读者和类型检查器“这里预期接收字符串列表”。
 
-### 2.2 嵌套列表就是多维数组的草稿
+### 1.2 嵌套列表就是多维数组的草稿
 
 没有 PyTorch 时，可以用嵌套列表表示张量：
 
@@ -114,7 +122,7 @@ keys[1][0][1]  # 11.0
 
 这与 PyTorch 的 `K[1, 0, 1]` 是同一个索引思路。真实项目只是把最内层的 Python 列表换成连续的 Tensor 存储。
 
-### 2.3 推导式：按固定规则生成数据
+### 1.3 推导式：按固定规则生成数据
 
 下面两段代码等价：
 
@@ -146,7 +154,7 @@ matrix = [[row * 10 + col for col in range(2)] for row in range(2)]
 
 外层先生成每一行，内层再生成行里的每个元素。
 
-### 2.4 `zip`：把多个序列配成对
+### 1.4 `zip`：把多个序列配成对
 
 ```python
 tokens = ["我", "爱", "推理"]
@@ -162,7 +170,7 @@ list(zip(tokens, token_ids))
 
 源码中的 [kv_cache_demo.py](../vllm_kv_cache/kv_cache_demo.py#L105) 使用 `zip` 同时遍历位置和槽位，避免手动维护两个下标。
 
-### 2.5 从逻辑位置到物理槽位
+### 1.5 从逻辑位置到物理槽位
 
 Paged KV cache 的核心地址公式是：
 
@@ -209,7 +217,7 @@ block_idx, block_offset = divmod(slot, block_size)
 
 `divmod(11, 2)` 返回 `(5, 1)`，也就是“商和余数一起给”。
 
-### 2.6 切片：`start:stop:step`
+### 1.6 切片：`start:stop:step`
 
 ```python
 values = [0, 1, 2, 3, 4, 5]
@@ -229,7 +237,7 @@ x[..., -1]  # 选择最后一个维度
 
 `...` 表示“前面和后面省略的维度都保留”。
 
-### 2.7 常见误解
+### 1.7 常见误解
 
 - **类型注解不等于运行时检查。** `list[str]` 不会阻止你传入整数。
 - **推导式不是循环的魔法版本。** 特别复杂时，普通 `for` 更容易调试。
@@ -238,11 +246,11 @@ x[..., -1]  # 选择最后一个维度
 
 ---
 
-## 3. Tensor、shape、stride 与广播
+## 2. Tensor、shape、stride 与广播
 
 **Tensor（张量）**可以理解为“带类型、设备和形状的多维数组”。在 PyTorch 中，它还可以记录梯度、自动求导，并交给 GPU 执行。
 
-### 3.1 一个 Tensor 至少要看四件事
+### 2.1 一个 Tensor 至少要看四件事
 
 ```python
 x = torch.arange(24, dtype=torch.float32).reshape(2, 3, 4)
@@ -255,7 +263,7 @@ x = torch.arange(24, dtype=torch.float32).reshape(2, 3, 4)
 
 `stride` 解释了为什么 `transpose` 常常不需要复制数据：它只是改变“走路方式”，不改变底层存储。
 
-### 3.2 索引和切片
+### 2.2 索引和切片
 
 ```python
 x[1, 2]     # 第 1 个二维块中的第 2 行 -> 长度 4 的向量
@@ -270,7 +278,7 @@ x[..., -1]  # shape [2, 3]
 - `-1` 表示最后一个元素。
 - `:` 表示“这个维度全要”。
 
-### 3.3 `view`、`reshape`、`transpose`
+### 2.3 `view`、`reshape`、`transpose`
 
 ```python
 y = x.view(2, 12)
@@ -299,7 +307,7 @@ c = z.contiguous()
 - 想交换维度：`transpose`。
 - 下游 kernel 要求连续内存：`contiguous()`。
 
-### 3.4 广播：维度自动对齐
+### 2.4 广播：维度自动对齐
 
 广播（broadcast）让不同形状的 Tensor 在不显式复制的情况下做逐元素运算。
 
@@ -329,7 +337,7 @@ torch.ones(2, 3) + torch.ones(4)
 
 最后两维是 `3` 和 `4`，既不相同，也都不是 `1`，所以报 `RuntimeError`。
 
-### 3.5 归约维度：`sum(dim=...)`
+### 2.5 归约维度：`sum(dim=...)`
 
 ```python
 scores = torch.tensor([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
@@ -353,7 +361,7 @@ probabilities = torch.softmax(scores, dim=-1)
 
 **判断方法**：如果你希望“每一行各自归一化”，通常用 `dim=-1`；如果希望“每一列各自归一化”，才用 `dim=0`。
 
-### 3.6 别忽略 dtype
+### 2.6 别忽略 dtype
 
 常见 dtype：
 
@@ -370,11 +378,11 @@ probabilities = torch.softmax(scores, dim=-1)
 
 ---
 
-## 4. NumPy 向量化与 PyTorch 互操作
+## 3. NumPy 向量化与 PyTorch 互操作
 
 **向量化（vectorization）**就是用数组运算一次处理一批数据，而不是用 Python 循环逐个处理。
 
-### 4.1 `ravel()` 与高级索引
+### 3.1 `ravel()` 与高级索引
 
 假设块表是二维数组：
 
@@ -413,7 +421,7 @@ block_numbers = block_table_np.ravel()[block_table_indices]
 
 这段写法的直接来源是 [block_table.py](../vllm_kv_cache/upstream/block_table.py#L76) 的 `compute_slot_mapping`。
 
-### 4.2 `out=`：把结果写进已有数组
+### 3.2 `out=`：把结果写进已有数组
 
 ```python
 slot_mapping = np.empty_like(positions)
@@ -431,7 +439,7 @@ np.add(
 
 > `out=x` 就是“把计算结果存到 x 里”。
 
-### 4.3 `torch.from_numpy`：共享 CPU 内存
+### 3.3 `torch.from_numpy`：共享 CPU 内存
 
 ```python
 array = np.array([[5, 1]], dtype=np.int32)
@@ -453,9 +461,9 @@ print(array[0, 0])  # 9
 
 ---
 
-## 5. 现代 Python 语法：把意图写出来
+## 4. 现代 Python 语法：把意图写出来
 
-### 5.1 内置泛型
+### 4.1 内置泛型
 
 旧代码常见：
 
@@ -475,7 +483,7 @@ def f(x: list[int]) -> dict[str, int]:
 
 两者表达的意思基本相同。内置泛型从 Python 3.9 开始可直接使用，阅读老项目时会同时遇到两种风格。
 
-### 5.2 `Optional`、`Union` 与 `|`
+### 4.2 `Optional`、`Union` 与 `|`
 
 下面三种写法表达同一类“可能为空”的值：
 
@@ -497,7 +505,7 @@ executor_fail_callback: Optional[Callable] = None
 
 它表示：这个参数可以不传，也可以传一个可调用对象。
 
-### 5.3 `Callable`、`TypeVar` 与 `type[...]`
+### 4.3 `Callable`、`TypeVar` 与 `type[...]`
 
 `Callable` 描述“可以像函数一样调用的对象”：
 
@@ -529,7 +537,7 @@ def first(items: list[_T]) -> _T:
 executor_class: type[Executor]
 ```
 
-### 5.4 海象表达式 `:=`
+### 4.4 海象表达式 `:=`
 
 海象表达式把“赋值”和“使用值”合并成一个表达式：
 
@@ -557,7 +565,7 @@ if pooling_params := request.pooling_params:
 
 这里 `pooling_params` 先被赋值，再把赋值结果当作 `if` 的条件。空对象或 `None` 会走假值分支。
 
-### 5.5 星号解包与多返回值
+### 4.5 星号解包与多返回值
 
 ```python
 first, *rest = ["req-1", "req-2", "req-3"]
@@ -580,7 +588,7 @@ f(1, 2, key=3)
 
 EngineCore 的 `run_engine_core(*args, dp_rank=0, ..., **kwargs)` 就用它把任意位置参数和命名参数继续传给构造函数。
 
-### 5.6 生成器表达式与列表推导式
+### 4.6 生成器表达式与列表推导式
 
 ```python
 sum(value**2 for value in range(4))
@@ -593,9 +601,9 @@ sum(value**2 for value in range(4))
 
 ---
 
-## 6. 类、继承、property 与 dataclass
+## 5. 类、继承、property 与 dataclass
 
-### 6.1 `self` 与实例状态
+### 5.1 `self` 与实例状态
 
 ```python
 class Engine:
@@ -621,7 +629,7 @@ Engine.describe(engine)
 
 所以 `self` 不是关键字，只是约定俗成的参数名。
 
-### 6.2 `super()`：调用父类实现
+### 5.2 `super()`：调用父类实现
 
 ```python
 class Base:
@@ -650,7 +658,7 @@ super().__init__(
 
 含义是：先完成 `EngineCoreProc` 的通用初始化，再做数据并行相关的设置。
 
-### 6.3 `property`：像属性一样使用方法
+### 5.3 `property`：像属性一样使用方法
 
 ```python
 class Request:
@@ -678,7 +686,7 @@ request.num_tokens()
 
 真实例子：[Request.num_tokens](../vllm_kv_cache/upstream/source/vllm/v1/request.py#L169)。
 
-### 6.4 `staticmethod` 与 `classmethod`
+### 5.4 `staticmethod` 与 `classmethod`
 
 ```python
 class Helper:
@@ -694,7 +702,7 @@ class Helper:
 - `staticmethod`：不接收 `self` 或 `cls`，只是把函数放在类里方便组织。
 - `classmethod`：接收类本身 `cls`，常用于创建对象或调用类方法。
 
-### 6.5 `dataclass`：自动生成样板代码
+### 5.5 `dataclass`：自动生成样板代码
 
 ```python
 from dataclasses import dataclass, field
@@ -722,11 +730,11 @@ metadata: dict[str, str] = {}
 
 ---
 
-## 7. 回调、闭包、装饰器与上下文管理器
+## 6. 回调、闭包、装饰器与上下文管理器
 
 这一章解释为什么代码会把函数当作参数传来传去。
 
-### 7.1 函数是一等对象
+### 6.1 函数是一等对象
 
 在 Python 中，函数可以：
 
@@ -745,7 +753,7 @@ fn(4)  # 8
 
 `Callable` 类型注解就是为这种参数准备的。
 
-### 7.2 `lambda`：只有一个表达式的小函数
+### 6.2 `lambda`：只有一个表达式的小函数
 
 ```python
 future = self.model_executor.execute_model(
@@ -770,7 +778,7 @@ def get_result(_):
 
 `lambda` 只适合很短的表达式。需要多行逻辑时，应该定义普通函数。
 
-### 7.3 实例：`GiB = lambda b: b / GiB_bytes`
+### 6.3 实例：`GiB = lambda b: b / GiB_bytes`
 
 [`gpu_worker.py`](../vllm_kv_cache/upstream/source/vllm/v1/worker/gpu_worker.py#L234) 中的原文是：
 
@@ -827,7 +835,7 @@ def GiB(b: int) -> float:
 
 教程示例保留 `lambda`，是为了让读者认识这种紧凑写法；正式工程代码中，普通函数通常更便于调试、测试和类型检查。
 
-### 7.4 闭包与 `nonlocal`
+### 6.4 闭包与 `nonlocal`
 
 **闭包（closure）**是“记住外层函数局部变量的内部函数”。
 
@@ -861,7 +869,7 @@ count += 1
 
 会被当成在 `increment` 内新建局部变量，然后因为尚未赋值而报 `UnboundLocalError`。
 
-### 7.4 装饰器：在不改原函数的情况下包装它
+### 6.5 装饰器：在不改原函数的情况下包装它
 
 ```python
 def logged(fn):
@@ -897,7 +905,7 @@ double = logged(double)
 
 `@staticmethod`、`@classmethod`、`@property` 本质上也是 Python 提供的特殊装饰器。
 
-### 7.5 `@contextmanager`：把“进入”和“退出”写成一个函数
+### 6.6 `@contextmanager`：把“进入”和“退出”写成一个函数
 
 上下文管理器通常配合 `with` 使用：
 
@@ -930,7 +938,7 @@ def managed_resource(name):
 
 `try/finally` 保证即使内部抛异常，清理代码也会运行。
 
-### 7.6 `ExitStack`：动态管理多个资源
+### 6.7 `ExitStack`：动态管理多个资源
 
 ```python
 from contextlib import ExitStack
@@ -942,15 +950,15 @@ with ExitStack() as stack:
 
 适合资源数量在运行时才确定的场景，例如循环创建一组 ZMQ socket。
 
-EngineCore 的输入线程就是这样做的：[core.py](../vllm_kv_cache/upstream/source/vllm/v1/engine/core.py#L819)。
+EngineCore 的输入线程就是这样做的：[core.py](../vllm_kv_cache/upstream/source/vllm/v1/engine/core.py#L826)。
 
 退出时按后进先出的顺序清理资源：先关闭 `b`，再关闭 `a`。
 
 ---
 
-## 8. Future、队列与异步流水线
+## 7. Future、队列与异步流水线
 
-### 8.1 `Future` 是“以后会拿到的结果”
+### 7.1 `Future` 是“以后会拿到的结果”
 
 `Future` 表示一个可能已经完成、也可能还没完成的计算。
 
@@ -965,7 +973,7 @@ future.result()  # 42
 
 如果结果还没设置，`result()` 会等待。真实执行器可能在另一个线程或进程中计算模型输出。
 
-### 8.2 为什么 EngineCore 使用队列
+### 7.2 为什么 EngineCore 使用队列
 
 `EngineCore.step()` 的同步路径很简单：
 
@@ -990,7 +998,7 @@ deque[tuple[Future[ModelRunnerOutput], SchedulerOutput]]
 
 也就是“未来的模型输出 + 当时调度信息”。
 
-### 8.3 队列模拟中的三个分支
+### 7.3 队列模拟中的三个分支
 
 教程示例把逻辑简化为：
 
@@ -1006,6 +1014,18 @@ queue_size = 2
 3. 如果执行了模型，但队列还没满，立即返回，让上层继续推进。
 4. 如果队列满了，或没有新请求可调度，就等待最老 batch 的结果。
 
+`requests = [2, 0, 3]` 时，第 7 章的示例会依次走完全部分支：
+
+```text
+queue not full -> return early          # batch 1：执行了，队列还差一格
+empty batch -> keep scheduling          # batch 2：token 数为 0，不执行模型
+queue full -> wait oldest: batch-1:2 tokens   # batch 3：队列满，等最老的
+drain remaining batch: batch-3:3 tokens # 收尾，取回最后一批
+branches taken: ['early', 'empty', 'wait']
+```
+
+最后一行 `assert` 要求三条分支都出现过；如果改动逻辑只留下一条路径，示例会直接失败。
+
 这对应源码中的核心判断：
 
 ```python
@@ -1017,7 +1037,7 @@ if model_executed and len(batch_queue) < self.batch_queue_size \
 
 不要把 `len(queue) < size` 理解成“永远只填一个”。实际行为还取决于队列是否已满、最老任务是否已经完成、是否还有请求可调度。
 
-### 8.4 进程、线程与队列的区别
+### 7.4 进程、线程与队列的区别
 
 | 概念 | 主要作用 | 阅读代码时关注 |
 |---|---|---|
@@ -1030,7 +1050,7 @@ GIL 是 CPython 中保护解释器内部状态的机制。纯 Python 字节码�
 
 EngineCore 注释特别提到：ZMQ socket I/O 与模型执行重叠，是因为相关 I/O 会释放 GIL。
 
-### 8.5 不要混淆“提交”与“完成”
+### 7.5 不要混淆“提交”与“完成”
 
 ```python
 future = execute_model(..., non_block=True)
@@ -1048,9 +1068,9 @@ future.result()
 
 ---
 
-## 9. 异常、资源清理与日志
+## 8. 异常、资源清理与日志
 
-### 9.1 `try / except / finally`
+### 8.1 `try / except / finally`
 
 ```python
 try:
@@ -1076,7 +1096,7 @@ except Exception as err:
 
 它刻意没有捕获 `BaseException`，因为 `KeyboardInterrupt`、`SystemExit` 等控制流程异常不应该被当成普通模型错误吞掉。
 
-### 9.2 `raise ... from ...`：异常链
+### 8.2 `raise ... from ...`：异常链
 
 ```python
 try:
@@ -1095,7 +1115,7 @@ ValueError: ...
 
 EngineCore 设置 CUDA 可见设备时使用了这种写法：[core.py](../vllm_kv_cache/upstream/source/vllm/v1/engine/core.py#L1199)。
 
-### 9.3 日志不是 `print`
+### 8.3 日志不是 `print`
 
 教程为了简单使用 `print`，真实项目使用 `logging`：
 
@@ -1109,7 +1129,7 @@ logger.exception("Fatal error")
 
 ---
 
-## 10. 综合例子：Toy Attention
+## 9. 综合例子：Toy Attention
 
 下面把列表、矩阵乘法和 softmax 串起来。
 
@@ -1129,7 +1149,7 @@ values = [
 ]
 ```
 
-### 10.1 Python 写法
+### 9.1 Python 写法
 
 ```python
 scores = [
@@ -1178,7 +1198,7 @@ output = [
 [4.207473, 5.207473, 6.207473]
 ```
 
-### 10.2 PyTorch 写法
+### 9.2 PyTorch 写法
 
 ```python
 q = torch.tensor(query)
@@ -1200,7 +1220,7 @@ output = weights @ v
 
 ---
 
-## 11. 回到 EngineCore：把语法串成执行流程
+## 10. 回到 EngineCore：把语法串成执行流程
 
 现在再读 [core.py](../vllm_kv_cache/upstream/source/vllm/v1/engine/core.py)，可以按下面的顺序看，而不是从第一行硬读到结尾。
 
@@ -1276,7 +1296,7 @@ DPEngineCoreProc
 
 ---
 
-## 12. 易错点速查表
+## 11. 易错点速查表
 
 | 写法 | 容易误解为 | 正确理解 |
 |---|---|---|
@@ -1299,7 +1319,7 @@ DPEngineCoreProc
 
 ---
 
-## 13. 练习
+## 12. 练习
 
 先自己预测结果，再运行示例或修改代码验证。
 
@@ -1319,11 +1339,11 @@ DPEngineCoreProc
 
 ---
 
-## 14. 下一步读什么
+## 13. 下一步读什么
 
 - 想理解 KV cache 的真实数据流：继续读 [vLLM KV Cache 源码课程](../vllm_kv_cache/README.md)。
 - 想看一个 token 的完整计算账：读仓库根目录的 [TinyToy 主文档](../../README.md)。
-- 想追 EngineCore 的类关系：从 [core.py](../vllm_kv_cache/upstream/source/vllm/v1/engine/core.py#L59) 开始，先读 `EngineCore`，再读 `EngineCoreProc` 和 `DPEngineCoreProc`。
+- 想追 EngineCore 的类关系：从 [core.py](../vllm_kv_cache/upstream/source/vllm/v1/engine/core.py#L63) 开始，先读 `EngineCore`，再读 `EngineCoreProc` 和 `DPEngineCoreProc`。
 - 想理解地址映射的上游实现：读 [block_table.py](../vllm_kv_cache/upstream/block_table.py#L76) 的 `compute_slot_mapping`。
 
 这份教程只解释读懂这些代码所必需的语法和模式。遇到不认识的 API，先查三件事：**输入是什么形状、输出是什么形状、是否产生复制或阻塞。** 大多数“看不懂”的代码，答案都落在这三件事上。
