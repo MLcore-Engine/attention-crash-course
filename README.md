@@ -40,6 +40,10 @@ vLLM v0.11.0 的 KV cache 源码逐行课程。从显存池创建、请求领块
 - [`vllm_architecture_analysis.md`](./vllm_architecture_analysis.md)：`LLMEngine` / `EngineCore` / `Scheduler` / `KVCacheManager` / `ModelRunner` 的组件分工，附整体架构图与执行数据流。
 - [`vllm_inference_technologies_analysis.md`](./vllm_inference_technologies_analysis.md)：按技术逐项列出实现位置——PagedAttention、continuous batching、chunked prefill、prefix caching、speculative decoding、量化等。
 
+### [`PagedAttention与PrefixCaching-原理与vLLM实现.md`](./PagedAttention与PrefixCaching-原理与vLLM实现.md)
+
+分页原理深读：显存里放什么、三种分配策略、内外碎片、逻辑到物理的地址翻译、两种物理布局、attention 数学不变性，以及 vLLM 与 SGLang 的实现对照。原理部分不依赖具体版本，实现部分标注了源码基线。
+
 ### [`LLM推理全链路-从玩具模型到GPU水位.md`](./LLM推理全链路-从玩具模型到GPU水位.md)
 
 主线文档。回答一个问题：**为什么 LLM 推理的瓶颈不在算力，而在带宽？**
@@ -98,14 +102,54 @@ CPU 就能跑完（玩具模型一次 forward 只有 2304 FLOPs）。除了 4.7 
 
 > 文档约定：所有**绝对时间**都没有意义，只验证**公式与比例关系**。
 
-## 建议阅读路径
+## 推荐阅读顺序
 
-如果读源码时经常卡在 Python / PyTorch 语法，先读 [`examples/python_torch_tutorial/`](./examples/python_torch_tutorial/README.md)，再按下面顺序进入推理主线：
+先建立形状直觉，再跑可执行代码，最后进源码。每段都能独立停下；只关心推理结论的人读完第一段即可。
 
-1. 先读文档第 0~2 章，建立「一个 token 花多少算力、占多少字节」的直觉；
-2. 打开 notebook 的 `## 2`、`## 3` 两节，逐格跑，对照文档第 1 章的数值追踪；
-3. 再回文档第 3~4 章，理解为什么 KV cache 会把推理变成带宽瓶颈；
-4. 最后读第 5~8 章，落到 vLLM 的调度与水位。
+### 第一段：概念与手算（不需要源码）
+
+1. [`多头注意力-8维手算到真实大模型.md`](./多头注意力-8维手算到真实大模型.md)：用同一组 8 维 Q/K/V 把单头、四头、GQA 的分数和输出算一遍。
+2. [`LLM推理全链路-从玩具模型到GPU水位.md`](./LLM推理全链路-从玩具模型到GPU水位.md) 第 0–4 章，配合 [`TinyToy_LLM推理全链路.ipynb`](./TinyToy_LLM推理全链路.ipynb) 的 `## 1`–`## 4` 逐格跑，核对 `2N` FLOPs、KV 字节账和 Roofline 拐点。
+3. 之后回主线第 5–8 章，落到 prefill/decode、cached token 成本、调度与四维水位。
+4. [`cheatsheet-llm-inference-2026.md`](./cheatsheet-llm-inference-2026.md) 当查表用，不必通读。
+5. 想弄清第 4 章的硬件机理（HBM、SM、Tensor Core、`AI ≈ 2M`），再读 [`GPU硬件与Roofline-从torch到CUDA到SM.md`](./GPU硬件与Roofline-从torch到CUDA到SM.md)。
+
+### 第二段：语法补课（按需）
+
+读源码卡在列表推导、Tensor 形状、装饰器、`Future` 这类写法时，按 [`examples/python_torch_tutorial/`](./examples/python_torch_tutorial/README.md) 的第 1–9 节顺序补，每节都有可运行示例。
+
+### 第三段：vLLM KV cache 源码主线
+
+详细路线、每一站的完成标准和练习在 [`lessons/00-源码深读总路线.md`](./examples/vllm_kv_cache/lessons/00-源码深读总路线.md)，这里只给入口顺序：
+
+| 顺序 | 读什么 | 读完能回答 |
+|---:|---|---|
+| 1 | [第 1 课 显存里到底放了什么](./examples/vllm_kv_cache/lessons/01-显存里到底放了什么.md)，配 [01a 单函数实跑](./examples/vllm_kv_cache/lessons/01a-AttentionSpec源码实跑.md)（选读） | 每层每块多少字节，块数怎么算出来 |
+| 2 | [第 2 课 请求怎样领到块](./examples/vllm_kv_cache/lessons/02-请求怎样领到块.md)，再读 [Step-3.7 分组](./examples/vllm_kv_cache/README.md#step-37-模型加载源码) | 块表和引用计数怎么建起来 |
+| 3 | [第 3 课 从位置算到显存地址](./examples/vllm_kv_cache/lessons/03-从位置算到显存地址.md)，再读 [V1 + FlashAttention 端到端](./examples/vllm_kv_cache/vllm_v1_inference_walkthrough.md) | position → slot → 地址，读写怎样对上 |
+| 4 | [第 4 课 前缀复用、释放与抢占](./examples/vllm_kv_cache/lessons/04-前缀复用释放与抢占.md) | 前缀为什么能共享，块何时才能真正复用 |
+| 5 | [第 5 课 源码全景与验证](./examples/vllm_kv_cache/lessons/05-源码全景与验证.md) | 遇到具体问题时去哪儿查 |
+| 6 | [第 6 课 PagedAttention 内核深读](./examples/vllm_kv_cache/lessons/06-PagedAttention内核深读.md)，配 [Colab GPU 验证](./examples/vllm_kv_cache/colab_kv_cache_setup.ipynb) | V1/V2 kernel 怎样查页表、分块归约 |
+
+### 代码阅读顺序
+
+按“数据模型 → 真实上游代码 → 端到端配置”推进，每一步都能单独运行：
+
+| 顺序 | 代码 | 读什么 |
+|---:|---|---|
+| 1 | [`TinyToy_LLM推理全链路.ipynb`](./TinyToy_LLM推理全链路.ipynb) | 形状、字节账、Roofline 的可执行版本，带断言 |
+| 2 | [`kv_cache_demo.py`](./examples/vllm_kv_cache/kv_cache_demo.py) | 纯 Python 的 slot mapping、custom 布局和 GQA 读取 |
+| 3 | [`test_attention_spec.py`](./examples/vllm_kv_cache/test_attention_spec.py) + [`_attention_spec_loader.py`](./examples/vllm_kv_cache/_attention_spec_loader.py) | 从 pinned 源码 AST 提取并执行 `page_size_bytes` |
+| 4 | [`lifecycle_demo.py`](./examples/vllm_kv_cache/lifecycle_demo.py) + [`upstream_cpu.py`](./examples/vllm_kv_cache/upstream_cpu.py) | 真实执行上游 `BlockPool`，A/B/C/D 的分配、共享与释放 |
+| 5 | [`startup_walkthrough_cpu.py`](./examples/vllm_kv_cache/startup_walkthrough_cpu.py) | 第 1 课配套：启动阶段 1–9 站，默认打印实际执行到的源码行 |
+| 6 | [`step3p7/group_walkthrough.py`](./examples/vllm_kv_cache/step3p7/group_walkthrough.py) + [`_source_loader.py`](./examples/vllm_kv_cache/step3p7/_source_loader.py) | Step-3.7 的 45 层怎样分成 4 个 KV cache group |
+| 7 | [`python_torch_tutorial/run_examples.py`](./examples/python_torch_tutorial/run_examples.py) | 本仓库源码里常见但难懂的 Python/PyTorch 写法 |
+| 8 | [`verify_sources.py`](./examples/vllm_kv_cache/verify_sources.py) | 最后核对：快照字节、课程摘录与行号是否仍然一致 |
+
+### 第四段：进阶与扩展
+
+- [`PagedAttention与PrefixCaching-原理与vLLM实现.md`](./PagedAttention与PrefixCaching-原理与vLLM实现.md)：分页原理、内外碎片、两种物理布局、数学不变性和 vLLM/SGLang 实现对照。
+- `vLLM 源码剖析系列`（上方四篇，**v0.32.x** 基线）：行号与本仓库的 **v0.11.0** 快照不同，按符号名搜索。
 
 ## 本节要带走的三句话
 
